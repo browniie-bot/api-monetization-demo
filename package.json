@@ -11,6 +11,6 @@
   "license": "ISC",
   "dependencies": {
     "express": "^4.17.1",
-    "stripe": "^8.184.0"
+    "stripe": "^23.2.0"
   }
 }
