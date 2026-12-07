@@ -58,7 +58,7 @@ function hashAPIKey(apiKey) {
 app.post('/checkout', async (req, res) => {
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
-    payment_method_types: ['card'],
+    allowed_payment_method_types: ['card'],
     line_items: [
       {
         price: 'price_YOUR-PRODUCT',
@@ -183,21 +183,20 @@ app.get('/api', async (req, res) => {
   } else {
 
     // Record usage with Stripe Billing
-    const record = await stripe.subscriptionItems.createUsageRecord(
-      customer.itemId,
-      {
-        quantity: 1,
-        timestamp: 'now',
-        action: 'increment',
-      }
-    );
+    const record = await stripe.billing.meterEvents.create({
+      event_name: process.env.METER_EVENT_NAME,
+      payload: {
+        stripe_customer_id: customerId,
+        value: '1',
+      },
+    });
     res.send({ data: '🔥🔥🔥🔥🔥🔥🔥🔥', usage: record });
   }
 });
 
 app.get('/usage/:customer', async (req, res) => {
   const customerId = req.params.customer;
-  const invoice = await stripe.invoices.retrieveUpcoming({
+  const invoice = await stripe.invoices.createPreview({
     customer: customerId,
   });
 
